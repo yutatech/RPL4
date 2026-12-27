@@ -54,21 +54,20 @@ UART_Typedef*  REG_UART5;
 UART_AUX_Typedef*  REG_UART1;
 
 bool IsAvailable(void){
-    std::ifstream file("/proc/cpuinfo");
+    std::ifstream file("/proc/device-tree/model");
     if (!file) {
       Log(LogLevel::Warning,
-          "Failed to open /proc/cpuinfo. "
-          "Cannot determine if this is a Raspberry Pi system.");
+          "Failed to open /proc/device-tree/model. "
+          "This system may not be a Raspberry Pi system.");
       return false;
     }
-  
-    std::string line;
-    while (std::getline(file, line)) {
-      if (line.find("Hardware") != std::string::npos &&
-          line.find("BCM2835") != std::string::npos) {
+
+    std::string model;
+    std::getline(file, model, '\0');
+    if (model.find("Raspberry Pi") != std::string::npos) {
         return true;
-      }
     }
+
     Log(LogLevel::Warning,
         "This system does not appear to be a Raspberry Pi. "
         "RPL4 may not work as expected.");
